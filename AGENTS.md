@@ -146,6 +146,7 @@ which ones you did not follow and why. Do not merge unless the owner asked you t
 
 ## Before you push
 
+    python tools/check_shared.py && python tools/check_licences.py
     PYTHONPATH=scripts:tests python -m unittest discover -s tests
     python scripts/fetch_catalogue.py && python scripts/fetch_guides.py
     python scripts/build_site.py --template-dir <LabConstrictor checkout> --doc-source-dir <doc_source checkout>
