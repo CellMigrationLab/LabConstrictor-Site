@@ -16,7 +16,7 @@ from .assets import check_image, identities, parse_assets
 from .config import BUILD, MANIFEST_NAME, RESERVED_SLUGS, SNAPSHOT_FORMAT, AppProblem
 from .github import MAX_FILE, GitHub, NotFound
 from .images import check_decodes, check_square
-from .text import slugify
+from .text import code_span, slugify
 from .validate import MANIFEST_SCHEMA, check, load_plain_yaml, optional_list
 
 
@@ -155,8 +155,8 @@ def build(entries: list[dict], gh: GitHub, manifest_dir: Path | None = None) -> 
 
 
 def bullet_list(items: list[str], when_empty: str) -> str:
-    """The items as a Markdown bullet list, or `when_empty` (plain text) when there are none."""
-    return "\n".join(f"- {item}" for item in items) if items else when_empty
+    """The items as a Markdown bullet list (as code: they hold text from apps, and the report is posted as an issue), or `when_empty` (plain text) when there are none."""
+    return "\n".join(f"- {code_span(item)}" for item in items) if items else when_empty
 
 
 def write(snapshot: dict) -> None:

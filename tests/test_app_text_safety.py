@@ -1,6 +1,7 @@
 """Text and pictures from an app's repository can neither change the site's markup nor stop the whole site build or a submission check."""
 
 import io
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ from PIL import Image
 import check_design
 import check_site
 import submit_app
-from lcsite import images, sources
+from lcsite import catalogue, images, sources
 from lcsite.config import AppProblem
 from lcsite.github import GitHub
 from lcsite.page import decorate_links
@@ -106,6 +107,19 @@ class CheckTests(unittest.TestCase):
         self.assertEqual([text for _, text in check_site.author_strings(snapshot)], ["<script>alert(1)</script>"])
 
 
+class ReportTests(unittest.TestCase):
+    """The daily report of apps that were left out is posted as an issue."""
+
+    def test_the_report_mentions_nobody_and_stays_short(self) -> None:
+        """Text of an app stays inside code, is cut, and still has the form that publish.yml looks for."""
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(catalogue, "BUILD", Path(folder)):
+            catalogue.write({"problems": ["o/r: bad `@one\n@two` " + "x" * 70000], "warnings": ["o/s: @three"]})
+            report = Path(folder, "problems.md").read_text(encoding="utf-8")
+        self.assertNotIn("@", re.sub(r"`[^`\n]*`", "", report))
+        self.assertLess(len(report), 1000)
+        self.assertRegex(report, r"(?m)^- .*/")
+
+
 class SubmissionTests(unittest.TestCase):
     """A submission is checked against the addresses and names the listed apps already use."""
 
@@ -124,6 +138,27 @@ class SubmissionTests(unittest.TestCase):
                 mock.patch.object(submit_app.catalogue, "read_manifest", side_effect=manifest):
             taken = submit_app.taken_names(gh)
         self.assertEqual(taken, {"nucleisky": "CellMigrationLab/NucleiSky", "broken": "o/Broken"})
+
+    def test_the_reason_after_a_long_text_is_shown(self) -> None:
+        """The author reads why a long description is refused; a huge text still fits in a comment of GitHub (65536 characters)."""
+        for size, ends in ((2500, "is too long`"), (90000, "…`")):
+            with self.subTest(size=size), mock.patch.object(submit_app, "parse_repo", side_effect=AppProblem("x" * size + " is too long")):
+                _, lines = submit_app.check("", mock.Mock(), "2026-01-01")
+            self.assertTrue(lines[0].endswith(ends))
+            self.assertLess(len(lines[0]), 60000)
+
+    def test_the_comment_mentions_nobody(self) -> None:
+        """An error, a release and a warning with an @name stay inside code, where GitHub notifies no one."""
+        app = {"manifest": {"name": "a`@one"}, "release": {"tag": "v1`@two"}, "warnings": ["no `@three`"]}
+        for outcome in ({"return_value": app}, {"side_effect": AppProblem("bad `@four\n@five`")}):
+            with self.subTest(outcome=outcome), mock.patch.object(submit_app.catalogue, "resolve", **outcome), \
+                    mock.patch.object(submit_app, "taken_names", return_value={}), \
+                    mock.patch.object(submit_app, "new_entry", return_value={}), \
+                    mock.patch.object(submit_app.registry, "load_all", return_value=[]):
+                _, lines = submit_app.check("### Repository\n\no/r\n", mock.Mock(), "2026-01-01")
+            text = "\n".join(lines)
+            self.assertIn("@", text)
+            self.assertNotIn("@", re.sub(r"`[^`\n]*`", "", text))
 
 
 if __name__ == "__main__":

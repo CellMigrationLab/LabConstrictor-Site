@@ -1,6 +1,9 @@
 """Imported guides cannot carry code that runs: each way of smuggling it in is refused, and ordinary guide content is left alone."""
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import check_site
 from lcsite import active_markup
@@ -52,6 +55,16 @@ class BuiltSiteTests(unittest.TestCase):
     def test_the_check_reads_the_built_pages(self) -> None:
         """With no site built the function returns a list (empty or not) and never raises."""
         self.assertIsInstance(check_site.imported_markup_problems(), list)
+
+    def test_every_hub_and_guide_is_read(self) -> None:
+        """A script in the article of any of these pages is found."""
+        tops = ("guides/napari", "use", "build", "connect")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(check_site, "SITE", Path(folder)):
+            for top in tops:
+                page = Path(folder, top, "index.html")
+                page.parent.mkdir(parents=True)
+                page.write_text('<article class="md-content__inner"><script>x</script></article>', encoding="utf-8")
+            self.assertEqual(len(check_site.imported_markup_problems()), len(tops))
 
 
 if __name__ == "__main__":
