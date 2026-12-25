@@ -90,6 +90,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write   # to start the site build on the new branch
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,9 +106,8 @@ jobs:
           fi
           printf '%s\n' "$ENTRY" > "$ENTRY_FILE"
 
-      # A pull request opened with the workflow's own token does not start other workflows, so the site build does not run
-      # on it by itself; the body tells the maintainer how to start it.
       - name: Open the registry pull request
+        id: registry
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: submission/${{ github.event.issue.number }}
@@ -115,6 +115,16 @@ jobs:
           body: |
             Adds a registry entry for the app submitted in #${{ github.event.issue.number }}. Closes #${{ github.event.issue.number }}.
 
-            The site build does not start by itself on a pull request opened by a workflow. Before merging, close and reopen this pull request to run it.
+            The site is built with this app on the branch `submission/${{ github.event.issue.number }}`. Before merging, check that the latest [build of this branch](${{ github.server_url }}/${{ github.repository }}/actions/workflows/publish.yml?query=branch%3Asubmission%2F${{ github.event.issue.number }}) passed.
           commit-message: "Add app from issue #${{ github.event.issue.number }}"
           add-paths: registry/
+
+      # A pull request opened with the workflow's own token does not start other workflows, so ask for the build. On a
+      # branch it only builds; publish.yml deploys from main alone.
+      - name: Build the site with the new app
+        if: steps.registry.outputs.pull-request-operation == 'created' || steps.registry.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: submission/${{ github.event.issue.number }}
+        run: gh workflow run publish.yml --ref "$BRANCH"

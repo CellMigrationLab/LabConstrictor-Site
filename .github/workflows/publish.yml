@@ -52,12 +52,12 @@ jobs:
       - name: Unit tests
         run: PYTHONPATH=scripts:tests python -m unittest discover -s tests
 
-      # Pull requests fail when any registered app cannot be resolved; scheduled and main builds
+      # Pull requests and submission branches fail when any registered app cannot be resolved; scheduled and main builds
       # list what was left out (below) instead, so one broken app never takes the site down.
       - name: Fetch the catalogue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/fetch_catalogue.py ${{ github.event_name == 'pull_request' && '--strict' || '' }}
+        run: python scripts/fetch_catalogue.py ${{ github.ref != 'refs/heads/main' && '--strict' || '' }}
 
       # Guides kept in other repositories (data/guides.yaml: `repo` and `path`): one file each, read from the default branch.
       - name: Fetch the guides of the other repositories
