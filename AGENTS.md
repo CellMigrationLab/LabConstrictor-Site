@@ -114,6 +114,10 @@ The one deliberate exception is per-app: an app that cannot be resolved is left 
 - Escape app-written text (`text.esc`); never render it as HTML or Markdown.
 - Preserve public addresses (`/apps/<slug>/`, `/guides/<slug>/`, `/use/`, `/build/`, `/connect/`, `/ecosystem/`, `/submit/`) unless a redirect is added.
 
+## Licences
+
+`REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence. Check: `python tools/check_licences.py`.
+
 ## Before you push
 
     PYTHONPATH=scripts:tests python -m unittest discover -s tests

@@ -83,6 +83,8 @@ Read [AGENTS.md](AGENTS.md): how the site is built, the coding rules (they are c
 
 ## Licence
 
+`REUSE.toml` lists the owner and terms of each file, and `python tools/check_licences.py` checks that no file is missing. In short:
+
 - **Site code** (`scripts/`, `tests/`, `tools/`, `overrides/`, styles and scripts): MIT, see [LICENSE](LICENSE).
 - **Original text written for this site:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), where the site's authors own the rights.
 - **Microscopy images in the demo:** derived from a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) dataset. Its attribution, modifications and provenance are described in [`content/demo/README.md`](content/demo/README.md). This does not automatically license other artwork in the demo.
