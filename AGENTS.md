@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-This repository makes the public [LabConstrictor website](https://cellmigrationlab.github.io/LabConstrictor-Site/): an App Centre, guides and a demo for scientists who use or build apps. Every file here is public.
+This repository makes the public [LabConstrictor website](https://cellmigrationlab.github.io/LabConstrictor-Site/): an App Centre, guides and a demo for scientists who use or build apps.
 
 - [README.md](README.md): which file to edit, and when a change appears.
 - [DESIGN.md](DESIGN.md): before you change anything a visitor sees. If there is no pattern for what you add, add one there first.
@@ -12,7 +12,7 @@ This repository makes the public [LabConstrictor website](https://cellmigrationl
 
 Each fact is written in one place. Correct it there, not in a copy.
 
-### Which page owns which topic
+### Sources of truth: which page owns which topic
 
 Every other page, in any repository, links to the owner instead of repeating its steps or version numbers. The other LabConstrictor repositories link to this table. "Template" is the [LabConstrictor](https://github.com/CellMigrationLab/LabConstrictor) repository.
 
@@ -70,6 +70,10 @@ Never edit these by hand:
 
 The one exception is a single app that cannot be read: it is left out, and always named in `build/problems.md`. Pull requests then fail; `main` still publishes the other apps. A missing optional fact or an unusable icon is only a warning there.
 
+## Private and public
+
+Every file, issue and pull request here is public. A merge to `main` publishes the site. It is also built again every day, so a change merged in another repository appears without a commit here.
+
 ## Requests in an issue
 
 App owners use the issue form [submit-app.yml](.github/ISSUE_TEMPLATE/submit-app.yml). When such an issue is opened or edited, `validate-submission.yml` does the following:
@@ -123,7 +127,7 @@ The steps of `publish.yml` on a pull request:
     python scripts/write_sitemap.py && python scripts/finish_site.py
     python scripts/check_site.py && python scripts/check_design.py
 
-- If GitHub refuses with "rate limited?", set `GITHUB_TOKEN`.
+- "rate limited?" appears whenever GitHub refuses (403). Set `GITHUB_TOKEN`. If it stays, this session may have no access to that repository: say so, and do not leave out the step without a word.
 - `python tests/browser/smoke.py` checks the built site in a real browser (layout, styles, scripts). GitHub does not run it; it needs Playwright and Chromium.
 - The build reads the default branch of the other repositories: a pull request there that your change needs must be merged first.
 
