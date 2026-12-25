@@ -21,7 +21,7 @@ from .config import AppProblem, FetchError
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
 TIMEOUT = 30
-PAUSES = (2, 10)   # seconds to wait before the second and the third (last) try of a request that failed for a passing reason
+PAUSES = (2, 10, 30)   # seconds to wait before each new try of a request that failed for a passing reason; the try after the last one is final
 MAX_JSON, MAX_TEXT, MAX_FILE = 5 * 2**20, 100 * 2**10, 8 * 2**20   # largest answers read, in bytes
 
 
