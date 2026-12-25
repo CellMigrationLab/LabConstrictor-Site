@@ -37,7 +37,7 @@ Find the thing you want to change; edit it **there**, never in the site's genera
 | **Actual installer files**, download URLs and released version | assets and tag of the latest published GitHub Release (resolved by `scripts/lcsite/catalogue.py`) | the app's own repository; resolved in this repository |
 | Which apps are listed; featured on the home page; shown under *Testing and maintenance* | `registry/<owner>__<repo>.yaml` (`featured`, `section: testing`) | this repository |
 | The **Related projects** section of the Ecosystem page | `data/related-projects.yaml` | this repository |
-| The picture cards on the **Use** and **Build** pages | `data/hubs.yaml` | this repository |
+| The picture cards on the **Use**, **Build** and **Connect** pages | `data/hubs.yaml` | this repository |
 | Linked image-analysis software and service logos | `data/hosts.yaml` | this repository |
 | *Find your problem* help page | `content/guides/help.md` | this repository |
 | *Install an app* (steps for each system) | `.tools/docs/install.md` | LabConstrictor |
@@ -55,7 +55,7 @@ Find the thing you want to change; edit it **there**, never in the site's genera
 
 To **list an app**, the app's authors use the [submission form](https://github.com/CellMigrationLab/LabConstrictor-Site/issues/new?template=submit-app.yml) (or add a pointer file in `registry/`).
 
-The `build/` and `site/` directories are generated. These paths under `docs/` are also generated and git-ignored: `index.md`, `apps/`, `guides/`, `use/`, `build/`, `how-it-works/`, `ecosystem.md`, `submit.md`, `demo/`, `llms.txt` and `assets/{icons,shots,docs-img,images,hubs,hosts,demo,how}/`. Do not edit them by hand: the next build replaces them.
+The `build/` and `site/` directories are generated. These paths under `docs/` are also generated and git-ignored: `index.md`, `apps/`, `guides/`, `use/`, `build/`, `connect/`, `how-it-works/`, `ecosystem.md`, `related-projects/`, `submit.md`, `demo/`, `llms.txt` and `assets/{icons,shots,docs-img,images,hubs,hosts,demo,how}/`. Do not edit them by hand: the next build replaces them.
 
 Not everything under `docs/` is generated. For example, `docs/assets/stylesheets/lc.css`, `docs/assets/javascripts/lc.js` and `docs/assets/fonts/` are tracked source files.
 
@@ -79,7 +79,7 @@ When the custom domain goes live, confirm the links already pointing to it and u
 
 ## For developers and agents
 
-Read [AGENTS.md](AGENTS.md): how the site is built, the coding rules (they are checked by the tests), and how untrusted input is handled. [DESIGN.md](DESIGN.md) says how every kind of title, link, button, card and image must look and behave.
+Read [AGENTS.md](AGENTS.md): which page owns each topic, the coding rules, how submissions and untrusted input are handled, and the commands to run before a change. [MAINTAINING.md](MAINTAINING.md) says how each page is built and where its parts come from. [DESIGN.md](DESIGN.md) says how every kind of title, link, button, card and image must look and behave.
 
 ## Licence
 
