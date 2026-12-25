@@ -1,4 +1,4 @@
-# AGENTS.md
+# Instructions for coding agents
 
 This repository makes the public [LabConstrictor website](https://cellmigrationlab.github.io/LabConstrictor-Site/): an App Centre, guides and a demo for scientists who use or build apps. Every file here is public.
 
@@ -6,7 +6,9 @@ This repository makes the public [LabConstrictor website](https://cellmigrationl
 - [DESIGN.md](DESIGN.md): before you change anything a visitor sees. If there is no pattern for what you add, add one there first.
 - [MAINTAINING.md](MAINTAINING.md): before you change how a page is built, imported or linked.
 
-## Sources of truth
+## Where each fact lives
+
+<a id="sources-of-truth"></a>
 
 Each fact is written in one place. Correct it there, not in a copy.
 
@@ -62,7 +64,13 @@ Never edit these by hand:
 - The `.json` and `.webp` files of `content/demo/`, and `content/how/figures/`: committed; their `README.md` files say how each was made. The demo's original images hold instrument data that is deliberately not published: do not add them.
 - `tools/check_licences.py` and `tools/check_shared.py`: shared with other projects; `check_shared.py` says where to correct them.
 
-## App submissions
+## What must never happen
+
+**No silent fallback.** If required input is missing, malformed or unsupported, stop with an error that names the file or app. Do not substitute a default, accept an old name, skip a file or catch an error and continue. A GitHub outage stops the whole fetch.
+
+The one exception is a single app that cannot be read: it is left out, and always named in `build/problems.md`. Pull requests then fail; `main` still publishes the other apps. A missing optional fact or an unusable icon is only a warning there.
+
+## Requests in an issue
 
 App owners use the issue form [submit-app.yml](.github/ISSUE_TEMPLATE/submit-app.yml). When such an issue is opened or edited, `validate-submission.yml` does the following:
 
@@ -82,13 +90,7 @@ Manifests, releases, pictures, imported guides and issues are written by people 
 - App pictures are PNG, JPEG or GIF, never SVG, and are saved again before they are published. Installers come only from the app's own GitHub release.
 - Workflows pass such text through environment variables, never inside a shell command; the job that reads it can write nothing.
 
-## No silent fallbacks
-
-If required input is missing, malformed or unsupported, stop with an error that names the file or app. Do not substitute a default, accept an old name, skip a file or catch an error and continue. A GitHub outage stops the whole fetch.
-
-The one exception is a single app that cannot be read: it is left out, and always named in `build/problems.md`. Pull requests then fail; `main` still publishes the other apps. A missing optional fact or an unusable icon is only a warning there.
-
-## Code rules
+## Changing the code
 
 The tests enforce most of these:
 
@@ -105,6 +107,25 @@ Public addresses must keep working. When a page moves, or a guide is renamed in 
 ## Licences
 
 `REUSE.toml` lists who owns each file and how others may use it. For a new picture, font, dataset or copied code, add who made it and its licence there. Ask the maintainer; do not guess, and do not choose or change a licence.
+
+## Before you say it is done
+
+The steps of `publish.yml` on a pull request:
+
+    pip install -r requirements.txt
+    git clone --depth 1 https://github.com/CellMigrationLab/LabConstrictor build/template
+    git clone --depth 1 --branch doc_source https://github.com/CellMigrationLab/LabConstrictor build/doc_source
+    python tools/check_shared.py && python tools/check_licences.py
+    PYTHONPATH=scripts:tests python -m unittest discover -s tests
+    python scripts/fetch_catalogue.py --strict && python scripts/fetch_guides.py
+    python scripts/build_site.py --template-dir build/template --doc-source-dir build/doc_source
+    zensical build --strict
+    python scripts/write_sitemap.py && python scripts/finish_site.py
+    python scripts/check_site.py && python scripts/check_design.py
+
+- If GitHub refuses with "rate limited?", set `GITHUB_TOKEN`.
+- `python tests/browser/smoke.py` checks the built site in a real browser (layout, styles, scripts). GitHub does not run it; it needs Playwright and Chromium.
+- The build reads the default branch of the other repositories: a pull request there that your change needs must be merged first.
 
 ## Independent review
 
@@ -131,22 +152,3 @@ If you are the reviewer:
 
 If you wrote the change, check each finding before you correct it; a reviewer can be wrong. Tell the owner
 which ones you did not follow and why. Do not merge unless the owner asked you to.
-
-## Before you push
-
-The steps of `publish.yml` on a pull request:
-
-    pip install -r requirements.txt
-    git clone --depth 1 https://github.com/CellMigrationLab/LabConstrictor build/template
-    git clone --depth 1 --branch doc_source https://github.com/CellMigrationLab/LabConstrictor build/doc_source
-    python tools/check_shared.py && python tools/check_licences.py
-    PYTHONPATH=scripts:tests python -m unittest discover -s tests
-    python scripts/fetch_catalogue.py --strict && python scripts/fetch_guides.py
-    python scripts/build_site.py --template-dir build/template --doc-source-dir build/doc_source
-    zensical build --strict
-    python scripts/write_sitemap.py && python scripts/finish_site.py
-    python scripts/check_site.py && python scripts/check_design.py
-
-- If GitHub refuses with "rate limited?", set `GITHUB_TOKEN`.
-- `python tests/browser/smoke.py` checks the built site in a real browser (layout, styles, scripts). GitHub does not run it; it needs Playwright and Chromium.
-- The build reads the default branch of the other repositories: a pull request there that your change needs must be merged first.
