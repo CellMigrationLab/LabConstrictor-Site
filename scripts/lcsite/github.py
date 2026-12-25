@@ -2,11 +2,14 @@
 
 A missing repository, file or release is a NotFound (a problem with one app). Anything else that goes
 wrong (network, rate limit, server error, an answer that is too big or not JSON, a redirect to another
-host) is a FetchError that stops the whole fetch.
+host) is a FetchError that stops the whole fetch. A failure that may pass by itself (a timeout, a broken
+connection, a server error) is first tried again a few times, and each new try is printed.
 """
 
+import http.client
 import json
 import os
+import time
 from email.message import Message
 from typing import IO
 import urllib.error
@@ -18,11 +21,16 @@ from .config import AppProblem, FetchError
 API = "https://api.github.com"
 RAW = "https://raw.githubusercontent.com"
 TIMEOUT = 30
+PAUSES = (2, 10)   # seconds to wait before the second and the third (last) try of a request that failed for a passing reason
 MAX_JSON, MAX_TEXT, MAX_FILE = 5 * 2**20, 100 * 2**10, 8 * 2**20   # largest answers read, in bytes
 
 
 class NotFound(AppProblem):
     """GitHub answered 404: the repository, file or release does not exist (or is private)."""
+
+
+class PassingFailure(FetchError):
+    """A failure that may be gone a moment later: a timeout, a broken connection or a server error (HTTP 5xx)."""
 
 
 class SameHostRedirects(urllib.request.HTTPRedirectHandler):
@@ -47,8 +55,18 @@ class GitHub:
         self.token = token if token is not None else os.environ.get("GITHUB_TOKEN")
 
     def _open(self, url: str, accept: str, limit: int) -> bytes:
-        """GET a URL and return at most `limit` bytes. Raises NotFound on 404, AppProblem when the answer is
-        larger than `limit`, and FetchError on every other failure (with a rate-limit hint)."""
+        """GET a URL as `_get` does, trying again after each of PAUSES when the failure may pass; the last try raises its error."""
+        for pause in PAUSES:
+            try:
+                return self._get(url, accept, limit)
+            except PassingFailure as err:
+                print(f"{err}; trying again in {pause} s", flush=True)
+                time.sleep(pause)
+        return self._get(url, accept, limit)
+
+    def _get(self, url: str, accept: str, limit: int) -> bytes:
+        """GET a URL once and return at most `limit` bytes. Raises NotFound on 404, AppProblem when the answer is larger than
+        `limit`, PassingFailure when it may work a moment later, and FetchError on every other failure (with a rate-limit hint)."""
         headers = {"Accept": accept, "User-Agent": "labconstrictor-site"}
         if self.token and url.startswith(API):
             headers["Authorization"] = f"Bearer {self.token}"
@@ -58,10 +76,12 @@ class GitHub:
         except urllib.error.HTTPError as err:
             if err.code == 404:
                 raise NotFound(f"GET {url}: not found (missing, or the repository is private)") from err
+            if err.code >= 500:
+                raise PassingFailure(f"GET {url} failed: HTTP {err.code}") from err
             hint = " (rate limited? set GITHUB_TOKEN)" if err.code in (403, 429) else ""
             raise FetchError(f"GET {url} failed: HTTP {err.code}{hint}") from err
-        except (urllib.error.URLError, TimeoutError) as err:
-            raise FetchError(f"GET {url} failed: {err}") from err
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as err:
+            raise PassingFailure(f"GET {url} failed: {err}") from err
         if len(data) > limit:
             raise AppProblem(f"GET {url}: answer is larger than {limit // 1024} KB")
         return data
