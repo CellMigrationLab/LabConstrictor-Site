@@ -45,7 +45,7 @@ def problems(path: Path) -> list[str]:
 
 
 class CodeRuleTests(unittest.TestCase):
-    """AGENTS.md "Code" and "No silent fallbacks", enforced on scripts/, tests/ and tools/."""
+    """AGENTS.md "Changing the code" and "What must never happen", enforced on scripts/, tests/ and tools/."""
 
     def test_every_source_file_follows_the_rules(self) -> None:
         """Annotations, docstrings, function and file length, no catch-all except, no .get(key, default): none is broken anywhere."""
