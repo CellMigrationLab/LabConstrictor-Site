@@ -1,6 +1,7 @@
 """Text and pictures from an app's repository can neither change the site's markup nor stop the whole site build or a submission check."""
 
 import io
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -124,6 +125,19 @@ class SubmissionTests(unittest.TestCase):
                 mock.patch.object(submit_app.catalogue, "read_manifest", side_effect=manifest):
             taken = submit_app.taken_names(gh)
         self.assertEqual(taken, {"nucleisky": "CellMigrationLab/NucleiSky", "broken": "o/Broken"})
+
+    def test_the_comment_mentions_nobody(self) -> None:
+        """An error, a release and a warning with an @name stay inside code, where GitHub notifies no one."""
+        app = {"manifest": {"name": "a`@one"}, "release": {"tag": "v1`@two"}, "warnings": ["no `@three`"]}
+        for outcome in ({"return_value": app}, {"side_effect": AppProblem("bad `@four\n@five`")}):
+            with self.subTest(outcome=outcome), mock.patch.object(submit_app.catalogue, "resolve", **outcome), \
+                    mock.patch.object(submit_app, "taken_names", return_value={}), \
+                    mock.patch.object(submit_app, "new_entry", return_value={}), \
+                    mock.patch.object(submit_app.registry, "load_all", return_value=[]):
+                _, lines = submit_app.check("### Repository\n\no/r\n", mock.Mock(), "2026-01-01")
+            text = "\n".join(lines)
+            self.assertIn("@", text)
+            self.assertNotIn("@", re.sub(r"`[^`\n]*`", "", text))
 
 
 if __name__ == "__main__":

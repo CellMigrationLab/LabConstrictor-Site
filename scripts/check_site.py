@@ -220,7 +220,7 @@ def unsafe_link_problems(pages: dict[Path, PageParts]) -> list[str]:
 
 def imported_markup_problems() -> list[str]:
     """Active code inside the article of a guide or hub page (guides come from other repositories): the build stops, naming the page."""
-    pages = [p for top in ("guides", "use", "build") for p in sorted((SITE / top).rglob("index.html"))]
+    pages = [p for top in ("guides", "use", "build", "connect") for p in sorted((SITE / top).rglob("index.html"))]
     return [f"{p.relative_to(SITE)}: {found}" for p in pages for found in active_markup.problems(p.read_text(encoding="utf-8"))]
 
 
