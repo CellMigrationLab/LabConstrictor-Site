@@ -127,7 +127,7 @@ The steps of `publish.yml` on a pull request:
     python scripts/write_sitemap.py && python scripts/finish_site.py
     python scripts/check_site.py && python scripts/check_design.py
 
-- "rate limited?" appears whenever GitHub refuses (403). Set `GITHUB_TOKEN`. If it stays, this session may have no access to that repository: say so, and do not leave out the step without a word.
+- "rate limited?" appears whenever GitHub refuses (403 or 429). Set `GITHUB_TOKEN`. If it stays, this session may have no access to that repository: say so, and do not leave out the step without a word.
 - `python tests/browser/smoke.py` checks the built site in a real browser (layout, styles, scripts). GitHub does not run it; it needs Playwright and Chromium.
 - The build reads the default branch of the other repositories: a pull request there that your change needs must be merged first.
 
