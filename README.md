@@ -88,6 +88,7 @@ Read [AGENTS.md](AGENTS.md): how the site is built, the coding rules (they are c
 - **Site code** (`scripts/`, `tests/`, `tools/`, `overrides/`, styles and scripts): MIT, see [LICENSE](LICENSE).
 - **Original text written for this site:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), where the site's authors own the rights.
 - **Microscopy images in the demo:** derived from a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) dataset. Its attribution, modifications and provenance are described in [`content/demo/README.md`](content/demo/README.md). This does not automatically license other artwork in the demo.
-- **LabConstrictor logo and comic:** licensing terms have not yet been stated. The NucleiSky app icon used in the demo also has rights still to be confirmed; do not assume it shares the microscopy dataset's licence.
+- **LabConstrictor logo and comic:** by Iván Hidalgo-Cenalmor, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **NucleiSky icon and installer pictures in the demo:** Cell Migration Lab, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Material imported from other repositories** retains its original licensing and attribution requirements. An image or logo does not necessarily share its repository's code licence.
 - **Fonts:** Inter and Bricolage Grotesque are under the SIL Open Font License; see `docs/assets/fonts/`. Logos of other software and services belong to their respective owners and are shown to identify them.

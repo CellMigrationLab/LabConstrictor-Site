@@ -21,11 +21,11 @@ path = ["content/demo/*_figure.webp", "content/demo/*_roi*.webp", "content/demo/
 SPDX-FileCopyrightText = "The authors of the NucleiSky dataset, https://doi.org/10.5281/zenodo.20721416"
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# The icon of NucleiSky and the pictures of its installer. Their rights are still to be confirmed.
+# The icon of NucleiSky and the pictures of its installer (owner and licence confirmed by the maintainer, 2026-12-25).
 [[annotations]]
 path = ["content/demo/nucleisky-icon.png", "content/demo/install-*.webp"]
-SPDX-FileCopyrightText = "unknown"
-SPDX-License-Identifier = "LicenseRef-Ask-First"
+SPDX-FileCopyrightText = "2026 Cell Migration Lab"
+SPDX-License-Identifier = "CC-BY-4.0"
 
 # Part of Figure 2 of the LabConstrictor preprint (see content/how/README.md).
 [[annotations]]
