@@ -1,0 +1,44 @@
+# Who owns each file, and how others may use it (https://reuse.software).
+# The last part that fits a file counts. `*` fits any name in one folder, `**` also goes into folders.
+# Checked by tools/check_licences.py. The full text of each licence is in LICENSES/.
+version = 1
+
+# The code, and everything that is not named below.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 Cell Migration Lab"
+SPDX-License-Identifier = "MIT"
+
+# Text written for this site.
+[[annotations]]
+path = ["content/**.md", "data/**"]
+SPDX-FileCopyrightText = "2026 Cell Migration Lab"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Microscopy images made from Dataset 1 of NucleiSky (see content/demo/README.md).
+[[annotations]]
+path = ["content/demo/*_figure.webp", "content/demo/*_roi*.webp", "content/demo/query.webp", "content/demo/reference_full.webp"]
+SPDX-FileCopyrightText = "The authors of the NucleiSky dataset, https://doi.org/10.5281/zenodo.20721416"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# The icon of NucleiSky and the pictures of its installer (owner and licence confirmed by the maintainer, 2026-12-25).
+[[annotations]]
+path = ["content/demo/nucleisky-icon.png", "content/demo/install-*.webp"]
+SPDX-FileCopyrightText = "2026 Cell Migration Lab"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Part of Figure 2 of the LabConstrictor preprint (see content/how/README.md).
+[[annotations]]
+path = "content/how/figures/**"
+SPDX-FileCopyrightText = "2026 Hidalgo-Cenalmor et al."
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "docs/assets/fonts/*bricolage*"
+SPDX-FileCopyrightText = "2022 The Bricolage Grotesque Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "docs/assets/fonts/*inter*"
+SPDX-FileCopyrightText = "2016 The Inter Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
