@@ -19,15 +19,10 @@ import yaml
 from lcsite import catalogue, registry
 from lcsite.config import BUILD, REGISTRY, AppProblem
 from lcsite.github import GitHub
-from lcsite.text import one_line, slugify
+from lcsite.text import code_span, slugify
 
 FIELD = re.compile(r"###\s*Repository\s+(\S+)")
 REPO = re.compile(r"^(?:https://github\.com/)?(?!\.+/)([A-Za-z0-9_.-]+)/(?!\.+(?:/|$))([A-Za-z0-9_.-]+?)(?:\.git)?/?$")
-
-
-def code(text: object) -> str:
-    """Untrusted text made safe inside an inline code span of a comment (no backticks or line breaks, so no @mentions or links)."""
-    return one_line(text).replace("`", "'")
 
 
 def parse_repo(body: str) -> str:
@@ -68,10 +63,10 @@ def check(body: str, gh: GitHub, today: str) -> tuple[dict | None, list[str]]:
         entry = new_entry(gh.repo(name), today)
         app = catalogue.resolve(entry, gh, None, taken_names(gh))
     except AppProblem as err:
-        return None, [f"- ✘ `{code(err)}`"]
-    release = f"`{code(app['release']['tag'])}`" if app["release"] else "none (Colab or pip only)"
-    lines = [f"- ✔ `{code(app['manifest']['name'])}`: manifest is valid", f"- ✔ latest release: {release}"]
-    lines += [f"- ⚠ `{code(w)}`" for w in app["warnings"]]
+        return None, [f"- ✘ {code_span(err)}"]
+    release = code_span(app['release']['tag']) if app["release"] else "none (Colab or pip only)"
+    lines = [f"- ✔ {code_span(app['manifest']['name'])}: manifest is valid", f"- ✔ latest release: {release}"]
+    lines += [f"- ⚠ {code_span(w)}" for w in app["warnings"]]
     return entry, lines
 
 

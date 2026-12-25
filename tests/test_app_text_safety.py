@@ -12,7 +12,7 @@ from PIL import Image
 import check_design
 import check_site
 import submit_app
-from lcsite import images, sources
+from lcsite import catalogue, images, sources
 from lcsite.config import AppProblem
 from lcsite.github import GitHub
 from lcsite.page import decorate_links
@@ -105,6 +105,19 @@ class CheckTests(unittest.TestCase):
         """A category of '">' appears in every page's own markup; '<script>alert(1)</script>' is still checked."""
         snapshot = {"apps": [{"slug": "a", "manifest": {"categories": ['">', "<script>alert(1)</script>"]}}]}
         self.assertEqual([text for _, text in check_site.author_strings(snapshot)], ["<script>alert(1)</script>"])
+
+
+class ReportTests(unittest.TestCase):
+    """The daily report of apps that were left out is posted as an issue."""
+
+    def test_the_report_mentions_nobody_and_stays_short(self) -> None:
+        """Text of an app stays inside code, is cut, and still has the form that publish.yml looks for."""
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(catalogue, "BUILD", Path(folder)):
+            catalogue.write({"problems": ["o/r: bad `@one\n@two` " + "x" * 70000], "warnings": ["o/s: @three"]})
+            report = Path(folder, "problems.md").read_text(encoding="utf-8")
+        self.assertNotIn("@", re.sub(r"`[^`\n]*`", "", report))
+        self.assertLess(len(report), 1000)
+        self.assertRegex(report, r"(?m)^- .*/")
 
 
 class SubmissionTests(unittest.TestCase):

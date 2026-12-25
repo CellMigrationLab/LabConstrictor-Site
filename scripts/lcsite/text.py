@@ -27,6 +27,13 @@ def one_line(text: str) -> str:
     return re.sub(r"[\[\]()<>]", "", " ".join(str(text).split()))
 
 
+def code_span(value: object, limit: int = 600) -> str:
+    """Untrusted text as Markdown code on one line, for comments and issues: GitHub makes no @mention or link inside it.
+    A longer text is cut, with an ellipsis, because GitHub refuses a very long comment."""
+    text = one_line(str(value)).replace("`", "'")
+    return f"`{text if len(text) <= limit else text[:limit - 1] + '…'}`"
+
+
 BLOCK_START = re.compile(r"^(#|!|>|\||-|\*|\d+[.)]|<|```|\s{4})")
 
 

@@ -137,8 +137,8 @@ class InputTests(unittest.TestCase):
 
     def test_a_comment_cannot_mention_or_link(self) -> None:
         """Manifest text in a submission comment is a code span without @mentions or links."""
-        self.assertNotIn("`", submit_app.code("a`b"))
-        self.assertNotIn("\n", submit_app.code("a\n@org/team"))
+        self.assertEqual(text.code_span("a`b"), "`a'b`")
+        self.assertNotIn("\n", text.code_span("a\n@org/team"))
 
 
 if __name__ == "__main__":
