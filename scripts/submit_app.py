@@ -63,7 +63,8 @@ def check(body: str, gh: GitHub, today: str) -> tuple[dict | None, list[str]]:
         entry = new_entry(gh.repo(name), today)
         app = catalogue.resolve(entry, gh, None, taken_names(gh))
     except AppProblem as err:
-        return None, [f"- ✘ {code_span(err)}"]
+        # The only line of the comment, and the reason often stands at its end: cut it only where GitHub would refuse it.
+        return None, [f"- ✘ {code_span(err, limit=20000)}"]
     release = code_span(app['release']['tag']) if app["release"] else "none (Colab or pip only)"
     lines = [f"- ✔ {code_span(app['manifest']['name'])}: manifest is valid", f"- ✔ latest release: {release}"]
     lines += [f"- ⚠ {code_span(w)}" for w in app["warnings"]]

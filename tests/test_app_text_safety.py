@@ -139,6 +139,14 @@ class SubmissionTests(unittest.TestCase):
             taken = submit_app.taken_names(gh)
         self.assertEqual(taken, {"nucleisky": "CellMigrationLab/NucleiSky", "broken": "o/Broken"})
 
+    def test_the_reason_after_a_long_text_is_shown(self) -> None:
+        """The author reads why a long description is refused; a huge text still fits in a comment of GitHub (65536 characters)."""
+        for size, ends in ((2500, "is too long`"), (90000, "…`")):
+            with self.subTest(size=size), mock.patch.object(submit_app, "parse_repo", side_effect=AppProblem("x" * size + " is too long")):
+                _, lines = submit_app.check("", mock.Mock(), "2026-01-01")
+            self.assertTrue(lines[0].endswith(ends))
+            self.assertLess(len(lines[0]), 60000)
+
     def test_the_comment_mentions_nobody(self) -> None:
         """An error, a release and a warning with an @name stay inside code, where GitHub notifies no one."""
         app = {"manifest": {"name": "a`@one"}, "release": {"tag": "v1`@two"}, "warnings": ["no `@three`"]}
